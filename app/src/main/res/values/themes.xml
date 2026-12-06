@@ -1,0 +1,9 @@
+<resources>
+    <!-- Window/splash theme applied before Compose takes over. Compose owns the
+         actual UI colors (ui/theme/Theme.kt); this just avoids a white flash. -->
+    <style name="Theme.Roundtable" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/obsidian</item>
+        <item name="android:statusBarColor">@color/obsidian</item>
+        <item name="android:navigationBarColor">@color/obsidian</item>
+    </style>
+</resources>

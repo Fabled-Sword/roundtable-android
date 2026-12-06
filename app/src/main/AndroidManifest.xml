@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Push (later increment). Declared now so the manifest is stable. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- In-app update = install the server-served APK (later increment). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Lets the OS skip its confirmation dialog when an app updates ITSELF with
+         the same signing key (API 31+). Asked for per session; the system grants
+         it only when those facts hold, and says PENDING_USER_ACTION otherwise —
+         so this shortens the happy path without ever bypassing a real check. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- Voice calls (P5): mic capture + WebRTC audio routing, a mic-typed
+         foreground service so a call survives backgrounding, and BT SCO for
+         headset routing. RECORD_AUDIO + BLUETOOTH_CONNECT are runtime-granted. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Background notification delivery; see the DeliveryService block below. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Re-open the connection after a reboot, or notifications stop arriving
+         until the member next opens the app — which is when they least need it. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <application
+        android:name=".RoundtableApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Roundtable"
+        android:usesCleartextTraffic="false"
+        tools:targetApi="34">
+
+        <!-- singleTask: the SSO Custom Tab's roundtable://auth redirect is delivered
+             to the existing instance (onNewIntent) and clears the tab above it,
+             rather than launching a second MainActivity.
+
+             adjustResize is REQUIRED, not a preference. Left unset, the mode is
+             adjustUnspecified and the system picks pan or resize per window —
+             and when it picks PAN it slides the whole window up by the
+             keyboard's height, on top of the imePadding() the composer already
+             applies for itself (ui/chat/RoomComposer.kt). Both move the composer
+             the same distance, so it ends up a keyboard's height ABOVE the
+             keyboard with a void between them. adjustResize plus the
+             enableEdgeToEdge() in MainActivity is the pair that makes
+             WindowInsets.ime the single account of where the keyboard is. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Roundtable"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Native SSO handoff: OIDC callback returns here via the custom scheme. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="auth"
+                    android:scheme="roundtable" />
+            </intent-filter>
+            <!-- Invite onboarding: a tapped invite link carries the instance + token. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="invite"
+                    android:scheme="roundtable" />
+            </intent-filter>
+
+            <!-- Roundtable in the system share sheet: words and links, and a
+                 picture. Opens "Share to…" to choose the conversation; the
+                 share lands in its composer, unsent. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- Where a crash-looping launch lands instead of MainActivity. Not
+             exported: only MainActivity opens it. -->
+        <activity
+            android:name=".resilience.SafeModeActivity"
+            android:exported="false" />
+
+        <!-- Where the system reports how an install went. The APK now goes in
+             through a PackageInstaller session rather than a content:// URI, so
+             the FileProvider that used to serve it is gone with it — a session
+             takes a stream. Not exported: only our own committed sessions send
+             here, and the sender sets the package explicitly. -->
+        <receiver
+            android:name=".update.InstallResultReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.fabledsword.roundtable.INSTALL_RESULT" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The Reply and Mark read buttons on a conversation's notification.
+             Not exported: only our own notifications' PendingIntents send here. -->
+        <receiver
+            android:name=".notifications.ConversationActionReceiver"
+            android:exported="false" />
+
+        <!-- Keeps a voice call alive in the background (mic-typed foreground service)
+             with an ongoing-call notification + Leave action. -->
+        <service
+            android:name=".voice.VoiceCallService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- Holds the realtime socket open so notifications arrive with the app
+             closed. specialUse, NOT dataSync: Android 15 stops a dataSync service
+             after six hours, which is precisely how a persistent connection dies
+             quietly. This APK ships from the community's own server rather than
+             the Play Store, so there is no review to satisfy — the property below
+             is declared because it is true, not because anyone checks it. -->
+        <!-- Reconnects after a reboot; RECEIVE_BOOT_COMPLETED is one of the few
+             exemptions allowed to start a foreground service from the background. -->
+        <receiver
+            android:name=".notifications.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".notifications.DeliveryService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Maintains the connection that delivers this community's notifications, in place of a third-party push service." />
+        </service>
+    </application>
+</manifest>

@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <!-- The Roundtable mark at its source scale (the web's RoundtableMark.vue
+         viewBox, 0 0 512 512), for use inside the app. Same path as the
+         launcher foreground, without the launcher's safe-zone placement; the
+         front figure runs off the bottom edge and is cut there, as on the web.
+         Drawn in white so a tint recolours it in the community's accent. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M27 326A229 89 0 1 1 485 326A229 89 0 1 1 27 326ZM64 107A45 45 0 1 1 154 107A45 45 0 1 1 64 107ZM358 107A45 45 0 1 1 448 107A45 45 0 1 1 358 107ZM41 220A68 68 0 0 1 177 220L177 242.46A229 89 0 0 0 41 295.36ZM471 220A68 68 0 0 0 335 220L335 242.46A229 89 0 0 1 471 295.36ZM326.84 241.37A75 75 0 1 1 185.16 241.37A229 89 0 0 1 326.84 241.37ZM155.39 405.95A105 105 0 0 1 356.61 405.95A229 89 0 0 1 155.39 405.95ZM226.88 335.12A105 105 0 0 1 285.12 335.12A75 75 0 0 1 226.88 335.12ZM182.82 249.58A210.5 81.5 0 0 0 158.06 398.14A105 105 0 0 0 163.4 386.5A197.5 68.5 0 0 1 181.08 262.62A75 75 0 0 0 182.82 249.58ZM329.18 249.58A210.5 81.5 0 0 1 353.94 398.14A105 105 0 0 1 348.6 386.5A197.5 68.5 0 0 0 330.92 262.62A75 75 0 0 1 329.18 249.58ZM190 266A66 66 0 1 1 322 266A66 66 0 1 1 190 266ZM202 266A54 54 0 1 1 310 266A54 54 0 1 1 202 266ZM160 645L160 436A96 96 0 0 1 352 436L352 645ZM172 645L172 436A84 84 0 0 1 340 436L340 645Z" />
+</vector>

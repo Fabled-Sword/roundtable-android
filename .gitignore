@@ -1,0 +1,39 @@
+# ---> Android
+# Gradle files
+.gradle/
+build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Log/OS Files
+*.log
+
+# Android Studio generated files and folders
+# Anchored: Studio's screenshot dump is the PROJECT-ROOT captures/ folder. Left
+# unanchored (the template's default) this pattern matches any directory named
+# captures at any depth — including a source package — and silently drops it
+# from commits, so CI fails on an unresolved reference the local build resolves.
+/captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+output.json
+
+# IntelliJ
+*.iml
+.idea/
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
+
+# Keystore files
+*.jks
+*.keystore
+
+# Google Services (e.g. APIs or Firebase)
+google-services.json
+
+# Android Profiling
+*.hprof
+
